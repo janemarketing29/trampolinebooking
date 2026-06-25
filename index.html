@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>蹦床抢位 Booking</title>
+  <style>
+    :root {
+      --blue: #24b8ff;
+      --blue-2: #7ee7ff;
+      --blue-dark: #076d99;
+      --lime: #b7ff32;
+      --lime-dark: #5f9f00;
+      --coral: #ff5a45;
+      --taken: #e7eaef;
+      --taken-text: #697386;
+      --ink: #101928;
+      --muted: #667085;
+      --line: #dce8f3;
+      --danger: #e5484d;
+      --success: #12a774;
+      --warm: #ffb020;
+      --paper: #ffffff;
+      --soft: #f5fbff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #ecf8ff;
+    }
+
+    .booking-app {
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+      padding: 18px 14px 38px;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(36, 184, 255, 0.22), transparent 30%),
+        radial-gradient(circle at 92% 5%, rgba(183, 255, 50, 0.18), transparent 26%),
+        linear-gradient(135deg, #f9fdff 0%, #ecf8ff 48%, #f8fbff 100%);
+    }
+
+    .booking-app::before,
+    .booking-app::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      transform: rotate(-16deg);
+      opacity: 0.48;
+    }
+
+    .booking-app::before {
+      width: 360px;
+      height: 92px;
+      top: 74px;
+      right: -98px;
+      background: repeating-linear-gradient(90deg, rgba(36, 184, 255, 0.24) 0 18px, transparent 18px 34px);
+      border-radius: 999px;
+    }
+
+    .booking-app::after {
+      width: 260px;
+      height: 60px;
+      left: -92px;
+      bottom: 120px;
+      background: repeating-linear-gradient(90deg, rgba(183, 255, 50, 0.24) 0 16px, transparent 16px 30px);
+      border-radius: 999px;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(188, 229, 250, 0.95);
+      border-radius: 8px;
+      background:
+        linear-gradient(110deg, rgba(255, 255, 255, 0.92) 0 62%, rgba(231, 250, 255, 0.88) 62% 100%),
+        #ffffff;
+      box-shadow: 0 20px 52px rgba(9, 119, 170, 0.13);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-copy {
+      min-width: 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: #101928;
+      color: var(--blue-dark);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--lime);
+      box-shadow: 0 0 0 5px rgba(183, 255, 50, 0.18);
+    }
+
+    .title h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 46px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .title h1 span {
+      color: var(--blue-dark);
+    }
+
+    .title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .hero-side {
+      width: 312px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      flex: 0 0 auto;
+    }
+
+    .status-pill,
+    .mini-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 10px 26px rgba(16, 32, 51, 0.065);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+
+    .status-pill.demo .status-dot {
+      background: #f59e0b;
+    }
+
+    .mini-stat strong {
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .progress-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dbeafe;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--lime), var(--blue));
+      transition: width 200ms ease;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .admin-dashboard {
+      margin-bottom: 18px;
+      padding: 18px;
+      border: 1px solid rgba(202, 229, 245, 0.92);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(231, 250, 255, 0.9)),
+        #ffffff;
+      box-shadow: 0 18px 46px rgba(16, 32, 51, 0.08);
+    }
+
+    .admin-dashboard h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .admin-dashboard p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .admin-form-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .admin-form-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .generated-link {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(183, 255, 50, 0.5);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(183, 255, 50, 0.2), rgba(36, 184, 255, 0.12)),
+        #ffffff;
+    }
+
+    .generated-link.show {
+      display: grid;
+      gap: 10px;
+    }
+
+    .link-box {
+      width: 100%;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 12px;
+      color: var(--blue-dark);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .link-box a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .link-card-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .link-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .preview-warning {
+      display: none;
+      margin: 0;
+      color: #9a6700;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .preview-warning.show {
+      display: block;
+    }
+
+    .map-panel,
+    .list-panel {
+      border: 1px solid rgba(202, 229, 245, 0.92);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border-radius: 8px;
+      box-shadow: 0 18px 46px rgba(16, 32, 51, 0.08);
+    }
+
+    .map-panel {
+      padding: 0;
+      overflow: auto;
+    }
+
+    .map-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px 0;
+      margin-bottom: 12px;
+    }
+
+    .map-head h2 {
+      margin: 0 0 5px;
+      font-size: 20px;
+    }
+
+    .map-head h2::before {
+      content: "Court Map";
+      display: block;
+      margin-bottom: 4px;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .map-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .legend-dot.taken-dot {
+      background: var(--taken);
+      border: 1px solid #cbd5e1;
+    }
+
+    .map-scroll {
+      overflow: auto;
+      padding: 4px 20px 20px;
+    }
+
+    .seat-map {
+      position: relative;
+      min-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(5, 128px);
+      grid-auto-rows: 128px;
+      justify-content: center;
+      gap: 24px 34px;
+      padding: 16px;
+      border: 2px solid rgba(36, 184, 255, 0.22);
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(36, 184, 255, 0.08) 1px, transparent 1px) 0 0 / 64px 64px,
+        linear-gradient(0deg, rgba(36, 184, 255, 0.08) 1px, transparent 1px) 0 0 / 64px 64px,
+        radial-gradient(circle, rgba(16, 32, 51, 0.18) 1.35px, transparent 1.55px) 0 0 / 24px 24px,
+        linear-gradient(135deg, rgba(255,255,255,0.88), rgba(236,248,255,0.94));
+      box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.72);
+    }
+
+    .seat-map::before {
+      content: "TRAMPOLINE ZONE";
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      color: rgba(7, 109, 153, 0.12);
+      font-size: 24px;
+      font-weight: 950;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+    }
+
+    .seat {
+      appearance: none;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      width: 128px;
+      height: 128px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 34% 24%, rgba(255,255,255,0.8), transparent 22%),
+        linear-gradient(180deg, var(--blue-2), var(--blue));
+      color: #05070a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.055), 0 14px 28px rgba(36, 184, 255, 0.3);
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      text-align: center;
+      padding: 14px;
+    }
+
+    .seat:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.055), 0 18px 38px rgba(36, 184, 255, 0.38);
+    }
+
+    .seat:focus-visible {
+      outline: 4px solid rgba(32, 151, 202, 0.28);
+      outline-offset: 4px;
+    }
+
+    .seat.taken {
+      background:
+        repeating-linear-gradient(-45deg, rgba(105, 115, 134, 0.08) 0 8px, transparent 8px 16px),
+        var(--taken);
+      color: var(--taken-text);
+      cursor: not-allowed;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.035);
+    }
+
+    .seat.taken:hover {
+      transform: none;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.035);
+    }
+
+    .seat .number {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .seat .name {
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.15;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .platform {
+      background:
+        radial-gradient(circle at 34% 24%, rgba(255,255,255,0.82), transparent 22%),
+        linear-gradient(180deg, #91e1ff, #4fc0ed);
+    }
+
+    .teacher {
+      background: linear-gradient(180deg, #f4fbff, #dff5ff);
+      color: var(--blue-dark);
+      border: 2px solid #b9eaff;
+      cursor: default;
+      box-shadow: inset 0 -6px 0 rgba(9, 119, 170, 0.04);
+    }
+
+    .teacher:hover {
+      transform: none;
+    }
+
+    .list-panel {
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+      overflow: hidden;
+    }
+
+    .panel-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 8px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #101928;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .panel-label::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--lime);
+    }
+
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .list-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .counter {
+      border-radius: 999px;
+      background: #e7fbff;
+      color: var(--blue-dark);
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .my-booking-card {
+      display: none;
+      margin: 0 0 14px;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(183, 255, 50, 0.5);
+      background:
+        linear-gradient(135deg, rgba(183, 255, 50, 0.25), rgba(36, 184, 255, 0.16)),
+        #ffffff;
+      box-shadow: 0 14px 30px rgba(16, 32, 51, 0.08);
+    }
+
+    .my-booking-card.show {
+      display: block;
+    }
+
+    .my-booking-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .my-booking-label {
+      color: var(--lime-dark);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .my-booking-seat {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #101928;
+      color: #ffffff;
+      font-weight: 950;
+    }
+
+    .my-booking-name {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .my-booking-note {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .my-booking-card .small-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ff735f, var(--coral));
+      color: #ffffff;
+      box-shadow: 0 10px 20px rgba(255, 90, 69, 0.2);
+    }
+
+    .booking-list {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+      max-height: 520px;
+      overflow: auto;
+    }
+
+    .booking-row {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 7px 18px rgba(16, 32, 51, 0.035);
+    }
+
+    .booking-row.empty {
+      color: var(--muted);
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 18px 10px;
+    }
+
+    .booking-seat {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue-dark);
+      background: #e7fbff;
+      border-radius: 999px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .booking-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+
+    .booking-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .small-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: #fff1f2;
+      color: #be123c;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .small-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .quick-guide {
+      display: grid;
+      gap: 7px;
+      margin: 12px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(36, 184, 255, 0.08), rgba(183, 255, 50, 0.08)),
+        var(--soft);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .quick-guide strong {
+      color: var(--ink);
+    }
+
+    .note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .admin {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .admin summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .admin-controls {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 13px;
+      font: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 3px solid rgba(86, 192, 236, 0.25);
+      border-color: var(--blue-dark);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(180deg, #19a9eb, var(--blue-dark));
+      color: white;
+      box-shadow: 0 10px 22px rgba(9, 119, 170, 0.18);
+    }
+
+    .btn.secondary {
+      background: #e8eef5;
+      color: #263244;
+      box-shadow: none;
+    }
+
+    .btn.danger {
+      background: var(--danger);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(16, 32, 51, 0.52);
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(100%, 420px);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(16, 32, 51, 0.25);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      max-width: min(92vw, 440px);
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mobile-hint {
+      display: none;
+      margin: 10px 20px 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        display: grid;
+      }
+
+      .hero-side {
+        width: auto;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .list-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .booking-app {
+        padding: 12px 10px 30px;
+      }
+
+      .hero {
+        padding: 14px;
+      }
+
+      .hero-side {
+        grid-template-columns: 1fr;
+      }
+
+      .title h1 {
+        font-size: 30px;
+      }
+
+      .title p {
+        font-size: 14px;
+      }
+
+      .map-head {
+        display: grid;
+        padding: 15px 14px 0;
+      }
+
+      .legend {
+        justify-content: flex-start;
+      }
+
+      .map-panel {
+        padding: 0;
+      }
+
+      .map-scroll {
+        padding: 4px 12px 14px;
+      }
+
+      .seat-map {
+        min-width: 560px;
+        grid-template-columns: repeat(5, 92px);
+        grid-auto-rows: 92px;
+        gap: 18px 18px;
+        padding: 12px;
+      }
+
+      .seat {
+        width: 92px;
+        height: 92px;
+        padding: 10px;
+      }
+
+      .seat .number {
+        font-size: 16px;
+      }
+
+      .seat .name {
+        font-size: 11px;
+      }
+
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-hint {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="booking-app" id="bookingApp">
+    <div class="app-shell">
+      <div class="hero">
+        <div class="hero-copy title">
+          <span class="kicker">Jump Session</span>
+          <h1>蹦床<span>抢位</span></h1>
+          <p><span id="todayDateLabel"></span> 选择你想要的位置，填写名字后就会锁定。开场前 5 小时以上，可以用同一台手机自行取消。</p>
+        </div>
+        <div class="hero-side">
+          <div class="status-pill demo" id="syncStatus">
+            <span class="status-left">
+              <span class="status-dot"></span>
+              <span id="syncText">Demo 模式</span>
+            </span>
+          </div>
+          <div class="mini-stat">
+            <span>剩余空位</span>
+            <strong id="seatsLeft">14</strong>
+          </div>
+          <div class="mini-stat">
+            <span id="sessionTimeLabel">Admin 尚未设置时间</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="admin-dashboard hidden" id="adminDashboard">
+        <h2>创建新的场次</h2>
+        <p>Admin 设置好场次名称、日期和时间后，系统会生成一个专属 booking link。把这个 link 发给参与者就可以抢位。</p>
+        <div class="admin-form-grid">
+          <input id="newSessionTitleInput" type="text" placeholder="场次名称，例如 Thursday 8PM" />
+          <input id="newSessionDateInput" type="date" />
+          <input id="newSessionTimeInput" type="time" />
+        </div>
+        <div class="admin-form-actions">
+          <button class="btn" id="createSessionBtn" type="button">Create Session & Generate Link</button>
+        </div>
+        <div class="generated-link" id="generatedLinkPanel">
+          <p class="preview-warning" id="previewWarning">现在这是临时 preview URL。正式放到 GitHub Pages 后，生成出来的链接才是可以稳定分享的链接。</p>
+          <p class="link-card-title">参与者链接</p>
+          <div class="link-box"><a id="participantLinkText" href="#" target="_blank" rel="noopener"></a></div>
+          <div class="link-actions">
+            <button class="btn secondary" id="openParticipantLinkBtn" type="button">Open</button>
+            <button class="btn secondary" id="copyLinkBtn" type="button">Copy</button>
+          </div>
+          <p class="link-card-title">Admin 管理链接</p>
+          <div class="link-box"><a id="adminLinkText" href="#" target="_blank" rel="noopener"></a></div>
+          <div class="link-actions">
+            <button class="btn secondary" id="openAdminLinkBtn" type="button">Open</button>
+            <button class="btn secondary" id="copyAdminLinkBtn" type="button">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="main-grid" id="participantView">
+        <section class="map-panel" aria-label="位置图">
+          <div class="map-head">
+            <div>
+              <h2>选择位置</h2>
+              <p>点击蓝色圆圈报名；灰色代表已经有人 book 了。</p>
+            </div>
+            <div class="legend" aria-label="图例">
+              <span class="legend-item"><span class="legend-dot"></span> 可预订</span>
+              <span class="legend-item"><span class="legend-dot taken-dot"></span> 已预订</span>
+            </div>
+          </div>
+          <p class="mobile-hint">手机可以左右滑动查看完整位置图</p>
+          <div class="map-scroll">
+            <div class="seat-map" id="seatMap"></div>
+          </div>
+        </section>
+
+        <aside class="list-panel">
+          <p class="panel-label">Check-in Board</p>
+          <div class="list-head">
+            <h2>已报名名单</h2>
+            <span class="counter" id="seatCounter">0 / 14</span>
+          </div>
+          <div class="my-booking-card" id="myBookingCard"></div>
+          <ul class="booking-list" id="bookingList"></ul>
+          <div class="quick-guide">
+            <div><strong>取消规则：</strong><span id="cancelRuleLabel">Admin 设置开场时间后，系统会自动判断。</span></div>
+            <div>名单会按照位置编号排列。</div>
+          </div>
+
+          <details class="admin" id="sessionAdminTools">
+            <summary>Admin 管理</summary>
+            <div class="admin-controls">
+              <input id="adminPin" type="password" inputmode="numeric" placeholder="输入 Admin PIN" autocomplete="off" />
+              <input id="sessionDateInput" type="date" />
+              <input id="sessionTimeInput" type="time" />
+              <button class="btn" id="saveSessionBtn" type="button">保存场次日期 / 时间</button>
+              <select id="adminSeat">
+                <option value="">选择要清除的位置</option>
+              </select>
+              <button class="btn secondary" id="clearSeatBtn" type="button">清除单个位置</button>
+              <button class="btn danger" id="resetBtn" type="button">清空全部名单</button>
+            </div>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="bookingForm">
+      <h2 id="modalTitle">预订位置 <span id="selectedSeatLabel"></span></h2>
+      <p>请输入你的名字。提交成功后，别人会看到这个位置已经被预订。</p>
+      <input id="nameInput" type="text" placeholder="你的名字" maxlength="30" autocomplete="name" required />
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" id="cancelBtn">取消</button>
+        <button class="btn" type="submit" id="submitBtn">确认预订</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    /*
+      GHL 使用方式：
+      1. 把整份 HTML 放进 Custom Code / HTML element。
+      2. 要跨手机实时同步，请建立 Firebase Realtime Database。
+      3. 把下面 firebaseConfig 换成你的 Firebase web app config。
+      4. Admin 创建场次：打开 ?admin=1。
+      5. 参与者抢位：使用系统生成的 ?session=xxx 专属链接。
+    */
+    const APP_TIMEZONE = "Asia/Kuching";
+    const CANCEL_CUTOFF_HOURS = 5;
+    const urlParams = new URLSearchParams(window.location.search);
+    const todayDate = new Date().toLocaleDateString("en-CA", { timeZone: APP_TIMEZONE });
+    const sessionParam = sanitizeSessionId(urlParams.get("session") || "");
+    const isAdminMode = urlParams.get("admin") === "1" || !sessionParam;
+    const hasActiveSession = Boolean(sessionParam);
+    const EVENT_ID = sessionParam || "admin-session-builder";
+    const ADMIN_PIN = "1234";
+
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const seatLayout = [
+      { id: "stage-2", label: "台上 2", type: "platform", row: 1, col: 2 },
+      { id: "teacher", label: "老师", type: "teacher", row: 1, col: 3 },
+      { id: "stage-1", label: "台上 1", type: "platform", row: 1, col: 4 },
+      { id: 5, row: 2, col: 1 },
+      { id: 4, row: 2, col: 2 },
+      { id: 3, row: 2, col: 3 },
+      { id: 2, row: 2, col: 4 },
+      { id: 1, row: 2, col: 5 },
+      { id: 6, row: 3, col: 1 },
+      { id: 7, row: 3, col: 2 },
+      { id: 8, row: 3, col: 3 },
+      { id: 11, row: 4, col: 1 },
+      { id: 10, row: 4, col: 2 },
+      { id: 9, row: 4, col: 3 },
+      { id: 12, row: 5, col: 1 },
+      { id: 13, row: 5, col: 2 },
+      { id: 14, row: 5, col: 3 }
+    ];
+
+    const bookableSeats = Array.from({ length: 14 }, (_, index) => String(index + 1));
+    let bookings = {};
+    let settings = {
+      title: "",
+      date: todayDate,
+      time: ""
+    };
+    let selectedSeat = null;
+    let store = null;
+
+    const seatMap = document.getElementById("seatMap");
+    const bookingList = document.getElementById("bookingList");
+    const seatCounter = document.getElementById("seatCounter");
+    const modal = document.getElementById("bookingModal");
+    const form = document.getElementById("bookingForm");
+    const nameInput = document.getElementById("nameInput");
+    const selectedSeatLabel = document.getElementById("selectedSeatLabel");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const syncStatus = document.getElementById("syncStatus");
+    const syncText = document.getElementById("syncText");
+    const toast = document.getElementById("toast");
+    const adminPin = document.getElementById("adminPin");
+    const adminSeat = document.getElementById("adminSeat");
+    const clearSeatBtn = document.getElementById("clearSeatBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const todayDateLabel = document.getElementById("todayDateLabel");
+    const seatsLeft = document.getElementById("seatsLeft");
+    const sessionTimeLabel = document.getElementById("sessionTimeLabel");
+    const cancelRuleLabel = document.getElementById("cancelRuleLabel");
+    const progressBar = document.getElementById("progressBar");
+    const sessionDateInput = document.getElementById("sessionDateInput");
+    const sessionTimeInput = document.getElementById("sessionTimeInput");
+    const saveSessionBtn = document.getElementById("saveSessionBtn");
+    const myBookingCard = document.getElementById("myBookingCard");
+    const adminDashboard = document.getElementById("adminDashboard");
+    const participantView = document.getElementById("participantView");
+    const sessionAdminTools = document.getElementById("sessionAdminTools");
+    const newSessionTitleInput = document.getElementById("newSessionTitleInput");
+    const newSessionDateInput = document.getElementById("newSessionDateInput");
+    const newSessionTimeInput = document.getElementById("newSessionTimeInput");
+    const createSessionBtn = document.getElementById("createSessionBtn");
+    const generatedLinkPanel = document.getElementById("generatedLinkPanel");
+    const participantLinkText = document.getElementById("participantLinkText");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const openParticipantLinkBtn = document.getElementById("openParticipantLinkBtn");
+    const adminLinkText = document.getElementById("adminLinkText");
+    const openAdminLinkBtn = document.getElementById("openAdminLinkBtn");
+    const copyAdminLinkBtn = document.getElementById("copyAdminLinkBtn");
+    const previewWarning = document.getElementById("previewWarning");
+    let lastParticipantLink = "";
+    let lastAdminLink = "";
+
+    sessionDateInput.value = settings.date;
+    newSessionDateInput.value = todayDate;
+
+    function sanitizeSessionId(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+    }
+
+    function createSessionId(title, date, time) {
+      const cleanTitle = sanitizeSessionId(title) || "jump-session";
+      const cleanTime = String(time || "").replace(":", "");
+      return sanitizeSessionId(`${date}-${cleanTime}-${cleanTitle}`);
+    }
+
+    function getParticipantLink(sessionId) {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("session", sessionId);
+      return url.toString();
+    }
+
+    function getAdminSessionLink(sessionId) {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("admin", "1");
+      url.searchParams.set("session", sessionId);
+      return url.toString();
+    }
+
+    async function copyText(value, successMessage) {
+      if (!value) {
+        showToast("还没有生成链接");
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = value;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+        showToast(successMessage);
+      } catch (error) {
+        console.error(error);
+        window.prompt("请手动复制这个链接：", value);
+      }
+    }
+
+    function openLink(value) {
+      if (!value) {
+        showToast("还没有生成链接");
+        return;
+      }
+      window.open(value, "_blank", "noopener");
+    }
+
+    function isTemporaryPreviewHost() {
+      return window.location.hostname.includes("oaiusercontent.com") || window.location.hostname.includes("web-sandbox");
+    }
+
+    function getLocalBookingKey(seatId) {
+      return `bookingToken:${EVENT_ID}:${seatId}`;
+    }
+
+    function generateToken() {
+      if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function isFirebaseConfigured() {
+      return Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL && firebaseConfig.projectId);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function getSessionStartTime() {
+      if (!settings.date || !settings.time) return null;
+      return new Date(`${settings.date}T${settings.time}:00+08:00`);
+    }
+
+    function formatSessionDateTime() {
+      if (!settings.date || !settings.time) return "Admin 尚未设置时间";
+      const title = settings.title ? `${settings.title} | ` : "";
+      return `${title}${settings.date} ${settings.time}`;
+    }
+
+    function formatCancelCutoff() {
+      const start = getSessionStartTime();
+      if (!start) return "Admin 设置开场时间后，系统会自动判断。";
+      const cutoff = new Date(start.getTime() - CANCEL_CUTOFF_HOURS * 60 * 60 * 1000);
+      const date = cutoff.toLocaleDateString("en-CA", { timeZone: APP_TIMEZONE });
+      const time = cutoff.toLocaleTimeString("en-GB", {
+        timeZone: APP_TIMEZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      return `${date} ${time} 前可自行取消。`;
+    }
+
+    function canUserCancelNow() {
+      const start = getSessionStartTime();
+      if (!start) return false;
+      return Date.now() < start.getTime() - CANCEL_CUTOFF_HOURS * 60 * 60 * 1000;
+    }
+
+    function isSessionReady() {
+      return Boolean(settings.date && settings.time);
+    }
+
+    function isBeforeSessionStart() {
+      const start = getSessionStartTime();
+      if (!start) return false;
+      return Date.now() < start.getTime();
+    }
+
+    function getOwnToken(seatId) {
+      return window.localStorage.getItem(getLocalBookingKey(seatId));
+    }
+
+    function rememberOwnBooking(seatId, token) {
+      window.localStorage.setItem(getLocalBookingKey(seatId), token);
+    }
+
+    function forgetOwnBooking(seatId) {
+      window.localStorage.removeItem(getLocalBookingKey(seatId));
+    }
+
+    function getOwnBooking() {
+      for (const seat of bookableSeats) {
+        const booking = bookings[seat];
+        const token = getOwnToken(seat);
+        if (booking && token && booking.cancelToken === token) {
+          return { seat, booking, token };
+        }
+      }
+      return null;
+    }
+
+    function renderSessionInfo(bookedCount = 0) {
+      const left = Math.max(0, 14 - bookedCount);
+      seatsLeft.textContent = left;
+      seatCounter.textContent = `${bookedCount} / 14`;
+      progressBar.style.width = `${Math.round((bookedCount / 14) * 100)}%`;
+      todayDateLabel.textContent = `${formatSessionDateTime()}｜`;
+      sessionTimeLabel.textContent = formatSessionDateTime();
+      cancelRuleLabel.textContent = formatCancelCutoff();
+      sessionDateInput.value = settings.date || todayDate;
+      sessionTimeInput.value = settings.time || "";
+    }
+
+    function renderMode() {
+      adminDashboard.classList.toggle("hidden", !isAdminMode);
+      participantView.classList.toggle("hidden", !hasActiveSession);
+      sessionAdminTools.classList.toggle("hidden", !isAdminMode || !hasActiveSession);
+
+      if (!hasActiveSession) {
+        todayDateLabel.textContent = "";
+        sessionTimeLabel.textContent = "Admin 创建场次后生成链接";
+        cancelRuleLabel.textContent = "参与者打开专属链接后才会看到取消截止时间。";
+      }
+    }
+
+    function renderMap() {
+      seatMap.innerHTML = "";
+      seatLayout.forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "seat";
+        button.style.gridRow = item.row;
+        button.style.gridColumn = item.col;
+
+        if (item.type === "teacher") {
+          button.classList.add("teacher");
+          button.disabled = true;
+          button.innerHTML = `<span class="number">${escapeHtml(item.label)}</span>`;
+          seatMap.appendChild(button);
+          return;
+        }
+
+        if (item.type === "platform") {
+          button.classList.add("platform");
+          button.disabled = true;
+          button.innerHTML = `<span class="number">${escapeHtml(item.label)}</span>`;
+          seatMap.appendChild(button);
+          return;
+        }
+
+        const seatId = String(item.id);
+        const booking = bookings[seatId];
+        button.dataset.seat = seatId;
+
+        if (booking && booking.name) {
+          button.classList.add("taken");
+          button.disabled = true;
+          button.setAttribute("aria-label", `位置 ${seatId} 已被 ${booking.name} 预订`);
+          button.innerHTML = `
+            <span class="number">${seatId}</span>
+            <span class="name">${escapeHtml(booking.name)}</span>
+          `;
+        } else {
+          button.setAttribute("aria-label", `预订位置 ${seatId}`);
+          button.innerHTML = `<span class="number">${seatId}</span>`;
+          button.addEventListener("click", () => openModal(seatId));
+        }
+
+        seatMap.appendChild(button);
+      });
+    }
+
+    function renderMyBooking() {
+      const ownBooking = getOwnBooking();
+
+      if (!ownBooking) {
+        myBookingCard.classList.remove("show");
+        myBookingCard.innerHTML = "";
+        return;
+      }
+
+      const canCancel = canUserCancelNow();
+      myBookingCard.classList.add("show");
+      myBookingCard.innerHTML = `
+        <div class="my-booking-top">
+          <span class="my-booking-label">My Spot</span>
+          <span class="my-booking-seat">#${ownBooking.seat}</span>
+        </div>
+        <p class="my-booking-name">${escapeHtml(ownBooking.booking.name)}</p>
+        <p class="my-booking-note">${canCancel ? "你可以在开场前 5 小时以上自行取消这个位置。" : "已超过自行取消时间，请联系 Admin 处理。"}</p>
+        <button class="small-btn" type="button" data-cancel-seat="${ownBooking.seat}" ${canCancel ? "" : "disabled"}>取消我的位置</button>
+      `;
+    }
+
+    function renderList() {
+      const bookedSeats = bookableSeats.filter((seat) => bookings[seat] && bookings[seat].name);
+      renderSessionInfo(bookedSeats.length);
+
+      adminSeat.innerHTML = `<option value="">选择要清除的位置</option>`;
+      bookableSeats.forEach((seat) => {
+        const booking = bookings[seat];
+        if (booking && booking.name) {
+          const option = document.createElement("option");
+          option.value = seat;
+          option.textContent = `${seat} - ${booking.name}`;
+          adminSeat.appendChild(option);
+        }
+      });
+
+      if (!bookedSeats.length) {
+        bookingList.innerHTML = `<li class="booking-row empty">还没有人报名</li>`;
+        return;
+      }
+
+      bookingList.innerHTML = bookedSeats.map((seat) => {
+        const booking = bookings[seat];
+        const ownToken = getOwnToken(seat);
+        const canCancel = ownToken && booking.cancelToken === ownToken && canUserCancelNow();
+        const cancelTitle = canUserCancelNow()
+          ? "只有预订时的同一台手机可以取消"
+          : "已超过自行取消时间";
+
+        return `
+          <li class="booking-row">
+            <span class="booking-seat">${seat}</span>
+            <span class="booking-name">${escapeHtml(booking.name)}</span>
+            <span class="booking-actions">
+              ${ownToken && booking.cancelToken === ownToken
+                ? `<button class="small-btn" type="button" data-cancel-seat="${seat}" ${canCancel ? "" : "disabled"} title="${cancelTitle}">取消</button>`
+                : ""}
+            </span>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      renderMap();
+      renderMyBooking();
+      renderList();
+      renderMode();
+    }
+
+    function openModal(seatId) {
+      if (!isSessionReady()) {
+        showToast("Admin 尚未设置开场日期和时间");
+        return;
+      }
+
+      if (!isBeforeSessionStart()) {
+        showToast("这场已经开始，不能再报名");
+        return;
+      }
+
+      selectedSeat = seatId;
+      selectedSeatLabel.textContent = seatId;
+      nameInput.value = "";
+      modal.classList.add("open");
+      window.setTimeout(() => nameInput.focus(), 40);
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      selectedSeat = null;
+      submitBtn.disabled = false;
+    }
+
+    function assertAdmin() {
+      if (adminPin.value !== ADMIN_PIN) {
+        showToast("Admin PIN 不正确");
+        return false;
+      }
+      return true;
+    }
+
+    async function setupFirebaseStore() {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+      const {
+        getDatabase,
+        ref,
+        onValue,
+        runTransaction,
+        remove,
+        set,
+        serverTimestamp
+      } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js");
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const eventRef = ref(db, `trampolineBookings/${EVENT_ID}`);
+      const seatsRef = ref(db, `trampolineBookings/${EVENT_ID}/seats`);
+      const settingsRef = ref(db, `trampolineBookings/${EVENT_ID}/settings`);
+
+      onValue(eventRef, (snapshot) => {
+        const data = snapshot.val() || {};
+        bookings = data.seats || {};
+        settings = {
+          title: data.settings?.title || "",
+          date: data.settings?.date || todayDate,
+          time: data.settings?.time || ""
+        };
+        render();
+      });
+
+      return {
+        async createSession(sessionId, nextSettings) {
+          await set(ref(db, `trampolineBookings/${sessionId}/settings`), nextSettings);
+        },
+        async saveSettings(nextSettings) {
+          await set(settingsRef, nextSettings);
+        },
+        async bookSeat(seatId, name, cancelToken) {
+          const seatRef = ref(db, `trampolineBookings/${EVENT_ID}/seats/${seatId}`);
+          const result = await runTransaction(seatRef, (current) => {
+            if (current && current.name) return;
+            return {
+              name,
+              cancelToken,
+              createdAt: serverTimestamp()
+            };
+          });
+          return result.committed;
+        },
+        async cancelSeat(seatId, cancelToken) {
+          const seatRef = ref(db, `trampolineBookings/${EVENT_ID}/seats/${seatId}`);
+          const result = await runTransaction(seatRef, (current) => {
+            if (!current || current.cancelToken !== cancelToken) return current;
+            return null;
+          });
+          return result.snapshot.val() === null;
+        },
+        async clearSeat(seatId) {
+          await remove(ref(db, `trampolineBookings/${EVENT_ID}/seats/${seatId}`));
+        },
+        async resetAll() {
+          await remove(seatsRef);
+        }
+      };
+    }
+
+    function setupDemoStore() {
+      const key = `demoBookings:${EVENT_ID}`;
+      const settingsKey = `demoSettings:${EVENT_ID}`;
+      syncStatus.classList.add("demo");
+      syncText.textContent = "Demo 模式";
+      bookings = JSON.parse(window.localStorage.getItem(key) || "{}");
+      settings = JSON.parse(window.localStorage.getItem(settingsKey) || JSON.stringify(settings));
+      render();
+
+      function save() {
+        window.localStorage.setItem(key, JSON.stringify(bookings));
+        window.localStorage.setItem(settingsKey, JSON.stringify(settings));
+        render();
+      }
+
+      return {
+        async createSession(sessionId, nextSettings) {
+          window.localStorage.setItem(`demoSettings:${sessionId}`, JSON.stringify(nextSettings));
+          window.localStorage.setItem(`demoBookings:${sessionId}`, JSON.stringify({}));
+        },
+        async saveSettings(nextSettings) {
+          settings = nextSettings;
+          save();
+        },
+        async bookSeat(seatId, name, cancelToken) {
+          if (bookings[seatId] && bookings[seatId].name) return false;
+          bookings[seatId] = { name, cancelToken, createdAt: Date.now() };
+          save();
+          return true;
+        },
+        async cancelSeat(seatId, cancelToken) {
+          if (!bookings[seatId] || bookings[seatId].cancelToken !== cancelToken) return false;
+          delete bookings[seatId];
+          save();
+          return true;
+        },
+        async clearSeat(seatId) {
+          delete bookings[seatId];
+          save();
+        },
+        async resetAll() {
+          bookings = {};
+          save();
+        }
+      };
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+
+      if (!selectedSeat || !name) return;
+
+      submitBtn.disabled = true;
+      const cancelToken = generateToken();
+      try {
+        const success = await store.bookSeat(selectedSeat, name, cancelToken);
+        if (success) {
+          rememberOwnBooking(selectedSeat, cancelToken);
+          showToast(`成功预订位置 ${selectedSeat}`);
+          closeModal();
+        } else {
+          showToast("这个位置刚刚被别人订走了，请选其他位置");
+          closeModal();
+        }
+      } catch (error) {
+        console.error(error);
+        showToast("暂时提交不到，请稍后再试");
+        submitBtn.disabled = false;
+      }
+    });
+
+    async function handleCancelClick(event) {
+      const button = event.target.closest("[data-cancel-seat]");
+      if (!button) return;
+
+      const seatId = button.dataset.cancelSeat;
+      const token = getOwnToken(seatId);
+
+      if (!canUserCancelNow()) {
+        showToast("已超过自行取消时间，请联系 Admin");
+        return;
+      }
+
+      if (!token) {
+        showToast("只有原本预订的同一台手机可以取消");
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const success = await store.cancelSeat(seatId, token);
+        if (success) {
+          forgetOwnBooking(seatId);
+          showToast(`已取消位置 ${seatId}`);
+        } else {
+          showToast("取消失败，请刷新后再试");
+        }
+      } catch (error) {
+        console.error(error);
+        showToast("暂时取消不到，请稍后再试");
+        button.disabled = false;
+      }
+    }
+
+    bookingList.addEventListener("click", handleCancelClick);
+    myBookingCard.addEventListener("click", handleCancelClick);
+
+    cancelBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    createSessionBtn.addEventListener("click", async () => {
+      const title = newSessionTitleInput.value.trim();
+      const date = newSessionDateInput.value;
+      const time = newSessionTimeInput.value;
+
+      if (!title || !date || !time) {
+        showToast("请填写场次名称、日期和时间");
+        return;
+      }
+
+      const sessionId = createSessionId(title, date, time);
+      const participantLink = getParticipantLink(sessionId);
+      const adminLink = getAdminSessionLink(sessionId);
+
+      createSessionBtn.disabled = true;
+      try {
+        await store.createSession(sessionId, {
+          title,
+          date,
+          time,
+          createdAt: Date.now()
+        });
+        lastParticipantLink = participantLink;
+        lastAdminLink = adminLink;
+        participantLinkText.href = participantLink;
+        participantLinkText.textContent = participantLink;
+        adminLinkText.href = adminLink;
+        adminLinkText.textContent = adminLink;
+        previewWarning.classList.toggle("show", isTemporaryPreviewHost());
+        generatedLinkPanel.classList.add("show");
+        showToast("场次已创建，可以复制链接发给参与者");
+      } catch (error) {
+        console.error(error);
+        showToast("创建失败，请检查网络或 Firebase 权限");
+      } finally {
+        createSessionBtn.disabled = false;
+      }
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      await copyText(lastParticipantLink, "已复制参与者链接");
+    });
+
+    copyAdminLinkBtn.addEventListener("click", async () => {
+      await copyText(lastAdminLink, "已复制 Admin 管理链接");
+    });
+
+    openParticipantLinkBtn.addEventListener("click", () => {
+      openLink(lastParticipantLink);
+    });
+
+    openAdminLinkBtn.addEventListener("click", () => {
+      openLink(lastAdminLink);
+    });
+
+    saveSessionBtn.addEventListener("click", async () => {
+      if (!assertAdmin()) return;
+      if (!sessionDateInput.value || !sessionTimeInput.value) {
+        showToast("请填写日期和开场时间");
+        return;
+      }
+
+      try {
+        await store.saveSettings({
+          title: settings.title || "",
+          date: sessionDateInput.value,
+          time: sessionTimeInput.value
+        });
+        showToast("已保存场次日期 / 时间");
+      } catch (error) {
+        console.error(error);
+        showToast("保存失败，请检查网络或 Firebase 权限");
+      }
+    });
+
+    clearSeatBtn.addEventListener("click", async () => {
+      if (!assertAdmin()) return;
+      if (!adminSeat.value) {
+        showToast("请先选择位置");
+        return;
+      }
+      try {
+        await store.clearSeat(adminSeat.value);
+        forgetOwnBooking(adminSeat.value);
+        showToast(`已清除位置 ${adminSeat.value}`);
+      } catch (error) {
+        console.error(error);
+        showToast("清除失败，请稍后再试");
+      }
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      if (!assertAdmin()) return;
+      const confirmed = window.confirm("确定要清空全部名单吗？");
+      if (!confirmed) return;
+      try {
+        await store.resetAll();
+        bookableSeats.forEach((seat) => forgetOwnBooking(seat));
+        showToast("已清空全部名单");
+      } catch (error) {
+        console.error(error);
+        showToast("清空失败，请稍后再试");
+      }
+    });
+
+    async function init() {
+      render();
+
+      if (isFirebaseConfigured()) {
+        try {
+          store = await setupFirebaseStore();
+          syncStatus.classList.remove("demo");
+          syncText.textContent = "实时同步中";
+        } catch (error) {
+          console.error(error);
+          store = setupDemoStore();
+          showToast("Firebase 未连接，已切换 Demo 模式");
+        }
+      } else {
+        store = setupDemoStore();
+      }
+
+      window.setInterval(render, 60 * 1000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
